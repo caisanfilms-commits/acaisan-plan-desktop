@@ -7,11 +7,12 @@ contextBridge.exposeInMainWorld('acaisanDesktop', { app: 'ACAISAN PLAN', platfor
 
 const NAMES = {
   dashboard: 'Painel', requests: 'Solicitações', quotes: 'Orçamentos', projects: 'Projetos', clients: 'Clientes',
-  finance: 'Financeiro', calendar: 'Agenda', creativeStudio: 'Studio Neural', creativeStudioPreview: 'Studio Neural', settings: 'Configurações'
+  finance: 'Financeiro', calendar: 'Agenda', creativeStudio: 'Studio Neural', creativeStudioPreview: 'Studio Neural', settings: 'Configurações',
+  'acaisan-present': 'ACAISAN PRESENT'
 };
 let last = null;
 function report() {
-  let label = '';
+  let label = '', id = '';
   if (location.pathname.startsWith('/present')) label = 'ACAISAN PRESENT';
   else {
     const page = document.querySelector('.page.active[id]');
@@ -19,9 +20,10 @@ function report() {
     // a tela de login é position: fixed (offsetParent fica null), por isso conferimos o display e a área ocupada
     const gateOn = gate && getComputedStyle(gate).display !== 'none' && getComputedStyle(gate).visibility !== 'hidden' && gate.getClientRects().length > 0;
     if (gateOn) label = 'Entrar';
-    else if (page) label = NAMES[page.id] || '';
+    else if (page) { label = NAMES[page.id] || ''; id = page.id; }
   }
-  if (label !== last) { last = label; ipcRenderer.send('ac:section', label); }
+  const now = label + '|' + id;
+  if (now !== last) { last = now; ipcRenderer.send('ac:section', label, id); }
 }
 let pending = 0;
 const soon = () => { if (!pending) pending = setTimeout(() => { pending = 0; report(); }, 200); };

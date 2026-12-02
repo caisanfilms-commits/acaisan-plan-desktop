@@ -71,3 +71,44 @@ button { font: inherit; color: inherit; }
 .btn { margin-top: 6px; padding: 12px 20px; border: 0; border-radius: 12px; cursor: pointer; background: var(--lime); color: #0a0a0a; font: 700 14px/1 var(--sans); }
 .btn:hover { filter: brightness(1.06); }
 @media (prefers-reduced-motion: reduce) { .rec, .bar i, .tb__nav .is-spinning svg { animation: none; } }
+
+/* ── várias telas: botão na barra e painel */
+.tb [hidden], .telas [hidden] { display: none !important; }
+.tb__screens { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 8px; background: transparent; color: var(--body); font: 600 12px/1 var(--sans); cursor: pointer; }
+.tb__screens:hover { background: rgba(255, 255, 255, .07); color: var(--ink); }
+.tb__screens svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.tb__screens:focus-visible, .telas button:focus-visible, .telas select:focus-visible, .telas input:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.telas { display: grid; overflow: auto; padding: 20px; background: radial-gradient(55% 45% at 50% 30%, rgba(163, 230, 53, .06), transparent 70%), var(--bg); }
+.telas__in { margin: auto; width: min(660px, 100%); display: grid; gap: 16px; padding: 24px; border: 1px solid var(--line-2); border-radius: 18px; background: var(--panel); }
+.telas__head { display: flex; justify-content: space-between; gap: 16px; }
+.telas__head h1 { margin: 0 0 4px; font: 600 24px/1.2 var(--head); color: var(--ink); }
+.telas__head p { margin: 0; color: var(--mute); font-size: 14px; }
+.telas__x { width: 32px; height: 32px; flex: none; border: 0; border-radius: 8px; background: transparent; color: var(--mute); font-size: 22px; line-height: 1; cursor: pointer; }
+.telas__x:hover { background: rgba(255, 255, 255, .07); color: var(--ink); }
+.telas__modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.telas__mode { display: grid; justify-items: center; gap: 5px; padding: 14px 8px; border: 1px solid var(--line-2); border-radius: 12px; background: transparent; cursor: pointer; }
+.telas__mode b { color: var(--ink); font-size: 14px; }
+.telas__mode small { color: var(--mute); font-size: 12px; }
+.telas__mode:hover:not(:disabled) { background: rgba(255, 255, 255, .04); }
+.telas__mode.is-on { border-color: var(--lime); background: rgba(163, 230, 53, .08); }
+.telas__mode:disabled { opacity: .5; cursor: default; }
+.telas__icon { display: flex; gap: 3px; height: 18px; }
+.telas__icon i { width: 24px; height: 16px; border: 2px solid currentColor; border-radius: 3px; }
+.is-on .telas__icon { color: var(--lime); }
+.telas__map { position: relative; margin: 0 auto; max-width: 100%; }
+.telas__mon { position: absolute; display: grid; place-content: center; justify-items: center; gap: 2px; overflow: hidden; border: 1px solid var(--line-2); border-radius: 8px; background: var(--bg); color: var(--mute); text-align: center; font-size: 12px; }
+.telas__mon b { font: 600 22px/1.1 var(--head); color: var(--body); }
+.telas__mon.is-on { border-color: var(--lime); color: var(--ink); }
+.telas__mon.is-on b { color: var(--lime); }
+.telas__list { display: grid; gap: 8px; }
+.telas__row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.telas__info { display: grid; gap: 2px; min-width: 0; }
+.telas__info b { color: var(--ink); }
+.telas__info small { color: var(--mute); font-size: 12px; }
+.telas__row select { width: 210px; flex: none; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; }
+.telas__auto { display: flex; align-items: center; gap: 8px; color: var(--body); cursor: pointer; }
+.telas__auto input { width: 16px; height: 16px; accent-color: var(--lime); }
+.telas__foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.telas__foot p { margin: 0; color: var(--mute); }
+.telas__foot .btn { margin: 0; flex: none; }
+.telas__foot .btn:disabled { opacity: .5; }

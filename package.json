@@ -1,7 +1,7 @@
 {
   "name": "acaisan-plan-desktop",
   "productName": "ACAISAN PLAN",
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3",
   "description": "ACAISAN PLAN para computador: gestão para quem vive do audiovisual.",
   "author": "ACAISAN PLAN",
   "license": "UNLICENSED",
@@ -9,6 +9,8 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
+    "test": "node --test test/telas.test.js",
+    "test:app": "electron test/app.js",
     "smoke": "electron . --ac-smoke",
     "dist": "electron-builder --win nsis --x64",
     "dist:dir": "electron-builder --win dir --x64"
@@ -32,6 +34,8 @@
       "main.js",
       "preload-titlebar.js",
       "preload-content.js",
+      "preload-telas.js",
+      "telas.js",
       "shell/**/*",
       "build/icon.png",
       "package.json"

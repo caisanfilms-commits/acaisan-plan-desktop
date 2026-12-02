@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'">
+<title>Telas · ACAISAN PLAN</title>
+<link rel="stylesheet" href="shell.css">
+</head>
+<body class="telas">
+  <main class="telas__in">
+    <header class="telas__head">
+      <div>
+        <h1>Telas</h1>
+        <p>Abra a ACAISAN PLAN em mais de um monitor, cada um com uma parte do seu trabalho.</p>
+      </div>
+      <button type="button" class="telas__x" id="close" title="Fechar (Esc)" aria-label="Fechar">×</button>
+    </header>
+    <div class="telas__modes" id="modes" role="group" aria-label="Quantas telas usar"></div>
+    <div class="telas__map" id="map" aria-hidden="true"></div>
+    <div class="telas__list" id="list"></div>
+    <label class="telas__auto" id="autoRow"><input type="checkbox" id="auto"> Abrir assim sempre que eu iniciar o app</label>
+    <footer class="telas__foot">
+      <p id="msg" role="status"></p>
+      <button type="button" class="btn" id="apply">Aplicar</button>
+    </footer>
+  </main>
+<script src="telas.js"></script>
+</body>
+</html>

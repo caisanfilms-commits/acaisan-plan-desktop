@@ -6,10 +6,19 @@ Programa instalável (`ACAISAN-PLAN-Setup.exe`), com ícone na área de trabalho
 - **Tela "Sem conexão"**, que tenta de novo sozinha.
 - **Atalhos:** Ctrl+R recarrega, Alt+← e Alt+→ navegam, Ctrl+= e Ctrl+- dão zoom, F11 põe em tela cheia, Ctrl+Shift+H volta ao Painel.
 - **Janela:** lembra o tamanho e a posição entre aberturas.
+- **Várias telas:** botão "Telas" (Ctrl+Shift+T) para usar 2, 3 ou mais monitores, com uma parte da PLAN em cada um.
 - **Uma instância só:** abrir de novo traz a janela para a frente.
 - **Atualização automática:** baixa a versão nova em segundo plano e mostra "Atualização pronta · Reiniciar".
 
 Dentro da janela roda a mesma ACAISAN PLAN (`https://acaisanplan.com/app.html`): mesma conta, mesmos dados, sempre atualizada com o site. O PRESENT abre em janela própria.
+
+## Várias telas
+
+- **Configurar:** botão "Telas" na barra da janela principal. Escolha quantas telas usar e o que abre em cada uma. A opção "Abrir assim sempre" repete a divisão ao iniciar. A escolha fica em `telas.json`, na pasta de dados do app.
+- **Dados iguais:** quando uma janela grava em `user_workspaces`, as outras buscam de novo com `cloudClients.reload()` e `render()` do site. Se esses nomes mudarem no site, a janela recarrega a página inteira. Com diálogo aberto ou edição não salva, ela espera terminar.
+- **Limite:** se a mesma conta for alterada em outra tela durante uma edição, o site recusa salvar essa edição (revisão antiga). Nada é sobrescrito, mas a edição precisa ser refeita depois que a tela se atualizar.
+- **Fechar:** fechar a principal fecha as outras. O app avisa se houver algo não salvo.
+- **Monitor desligado:** nenhuma janela é fechada. Quando ele volta, cada janela retorna ao seu lugar.
 
 ## Segurança
 
@@ -27,6 +36,8 @@ Dentro da janela roda a mesma ACAISAN PLAN (`https://acaisanplan.com/app.html`):
 npm install
 npm start            # abre o app (em desenvolvimento, AC_DESKTOP_URL troca o endereço)
 npm run smoke -- --ac-shot=<pasta>   # abre, tira prints da abertura, do app e do "Sem conexão" e fecha
+npm test             # regras de várias telas (1 a 4 monitores)
+npm run test:app     # app de verdade com uma PLAN simulada; abre janelas por alguns segundos
 npm run dist         # gera dist/ACAISAN-PLAN-Setup.exe, latest.yml e .blockmap
 ```
 

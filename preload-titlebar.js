@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('acShell', {
   forward: () => ipcRenderer.send('ac:forward'),
   reload: () => ipcRenderer.send('ac:reload'),
   home: () => ipcRenderer.send('ac:home'),
+  screens: () => ipcRenderer.send('ac:telas-open'),
   installUpdate: () => ipcRenderer.send('ac:update'),
   info: () => ipcRenderer.invoke('ac:info'),
   on: (channel, cb) => {

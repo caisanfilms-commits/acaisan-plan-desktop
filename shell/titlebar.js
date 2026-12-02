@@ -2,6 +2,11 @@
 (function () {
   const $ = id => document.getElementById(id);
   const S = window.acShell;
+  // as janelas das outras telas mostram o número no lugar de "Beta"; o botão "Telas" fica só na principal
+  const extra = new URLSearchParams(location.search).get('tela');
+  if (extra) document.querySelector('.tb__tag').textContent = 'Tela ' + extra;
+  else $('screens').hidden = false;
+  $('screens').addEventListener('click', () => S.screens());
   $('back').addEventListener('click', () => S.back());
   $('forward').addEventListener('click', () => S.forward());
   $('reload').addEventListener('click', () => S.reload());
