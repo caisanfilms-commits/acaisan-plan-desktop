@@ -1,8 +1,8 @@
 # Publica o app para computador quando uma tag de versão é enviada (ex.: v1.0.0-beta.2).
 # A versão da tag precisa ser igual ao "version" do package.json.
-# 1. cria a versão na Releases como rascunho (uma vez só, para os arquivos não caírem em versões duplicadas)
-# 2. gera o instalador do Windows e envia para esse rascunho (com latest.yml, usado pela atualização automática)
-# 3. publica a versão e marca como a mais recente
+# 1. gera o instalador do Windows (com latest.yml, usado pela atualização automática)
+# 2. confere os arquivos e cria a versão já com eles: o gh só publica depois que todos foram enviados
+# 3. confere o link de download que os botões do site usam
 name: Publicar app para computador
 
 on:
@@ -32,15 +32,18 @@ jobs:
         run: |
           V=$(node -p "require('./package.json').version")
           [ "v$V" = "${GITHUB_REF_NAME}" ] || { echo "Tag ${GITHUB_REF_NAME} diferente da versão v$V do package.json"; exit 1; }
-      - name: Criar o rascunho da versão
+      - run: npm ci
+      - name: Gerar o instalador
+        run: npx electron-builder --win nsis --x64 --publish never
+      - name: Publicar a versão com os arquivos
         shell: bash
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
-          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "${GITHUB_REF_NAME#v}" \
-            --notes "ACAISAN PLAN para computador ${GITHUB_REF_NAME#v} (Windows 10 e 11). Baixe o ACAISAN-PLAN-Setup.exe abaixo."
-      - run: npm ci
-      - name: Gerar o instalador e enviar para o rascunho
-        run: npx electron-builder --win nsis --x64 --publish always
-      - name: Publicar a versão
+          FILES="dist/ACAISAN-PLAN-Setup.exe dist/ACAISAN-PLAN-Setup.exe.blockmap dist/latest.yml"
+          for f in $FILES; do [ -s "$f" ] || { echo "Faltou gerar $f"; exit 1; }; done
+          gh release create "$GITHUB_REF_NAME" $FILES --verify-tag --latest --title "${GITHUB_REF_NAME#v}"             --notes "ACAISAN PLAN para computador ${GITHUB_REF_NAME#v} (Windows 10 e 11). Baixe o ACAISAN-PLAN-Setup.exe abaixo."
+      - name: Conferir o link de download
         shell: bash
-        run: gh release edit "$GITHUB_REF_NAME" --draft=false --latest
+        run: |
+          for f in ACAISAN-PLAN-Setup.exe latest.yml; do
+            curl -fsSIL --retry 6 --retry-delay 10 --retry-all-errors -o /dev/null "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$f"
+          done
