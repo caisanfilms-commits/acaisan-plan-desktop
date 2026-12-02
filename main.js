@@ -30,6 +30,7 @@ if (!DEV) app.setAsDefaultProtocolClient('acaisanplan');
 
 const isApp = u => { try { const x = new URL(u); return x.protocol === (DEV ? x.protocol : 'https:') && APP_HOSTS.has(x.host); } catch (_) { return false; } };
 const isPay = u => { try { const x = new URL(u); return x.protocol === 'https:' && PAY_HOSTS.has(x.host); } catch (_) { return false; } };
+const isBlank = u => !u || u === 'about:blank';
 function openOutside(u) {
   try {
     const x = new URL(u);
@@ -112,13 +113,21 @@ function guardContents(wc) {
   if (guarded.has(wc)) return;
   guarded.add(wc);
   // navegação dentro da janela: só ACAISAN PLAN e pagamento; o resto abre no navegador padrão
-  wc.on('will-navigate', (e, url) => { if (!isApp(url) && !isPay(url)) { e.preventDefault(); openOutside(url); } });
+  wc.on('will-navigate', (e, url) => {
+    if (isApp(url) || isPay(url)) return;
+    e.preventDefault();
+    openOutside(url);
+    // janela aberta em branco só para um link de fora: o link foi para o navegador, ela não fica vazia na tela
+    const w = isBlank(wc.getURL()) && BrowserWindow.fromWebContents(wc);
+    if (w) w.close();
+  });
   wc.on('will-redirect', (e, url) => { if (!isApp(url) && !isPay(url)) { e.preventDefault(); openOutside(url); } });
   wc.setWindowOpenHandler(({ url }) => {
-    if (isApp(url)) {
-      // ex.: o PRESENT abre em janela própria, com o mesmo isolamento
+    // ex.: o PRESENT abre em janela própria, com o mesmo isolamento. O site costuma abrir a janela em branco e só depois
+    // carregar o endereço ou escrever o relatório nela; o que for carregado passa pelas mesmas regras acima
+    if (isApp(url) || (isBlank(url) && isApp(wc.getURL()))) {
       return { action: 'allow', overrideBrowserWindowOptions: {
-        width: 1360, height: 860, backgroundColor: BG, autoHideMenuBar: true, title: 'ACAISAN PRESENT',
+        width: 1360, height: 860, backgroundColor: BG, autoHideMenuBar: true, title: isBlank(url) ? 'ACAISAN PLAN' : 'ACAISAN PRESENT',
         icon: path.join(__dirname, 'build', 'icon.png'), webPreferences: securePrefs({ preload: path.join(__dirname, 'preload-content.js') })
       } };
     }

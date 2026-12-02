@@ -4,7 +4,7 @@
 'use strict';
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
 const assert = require('assert/strict');
-const { app, screen, dialog, BaseWindow } = require('electron');
+const { app, screen, dialog, shell, BaseWindow, BrowserWindow } = require('electron');
 
 const PAGE = `<!doctype html><meta charset="utf-8"><title>PLAN simulada</title>
 <style>.page{display:none}.page.active{display:block}body{background:#111;color:#eee;font:20px sans-serif}</style>
@@ -112,6 +112,23 @@ async function run() {
   await extra.titlebar.webContents.executeJavaScript('acShell.reload()');
   await wait(1000); await until('recarregar mantém a tela que estava aberta', () => extra.current === 'finance');
   assert.equal(await extra.titlebar.webContents.executeJavaScript('document.querySelector(".tb__tag").textContent + "|" + document.getElementById("screens").hidden'), 'Tela 2|true');
+
+  // janelas que o site abre em branco (PRESENT, relatório do Financeiro, PDF do Studio)
+  const outside = []; shell.openExternal = async u => { outside.push(u); };
+  const click = (p, code) => p.content.webContents.executeJavaScript(code, true);
+  const popups = () => BrowserWindow.getAllWindows();
+  const present = `(() => { const w = window.open('', 'acaisan-present'); if (!w) return false; w.location.replace(location.origin + '/present/?orcamento=1'); return true; })()`;
+  for (const p of [main, extra]) {
+    assert.equal(await click(p, present), true, 'o site recebe a janela do PRESENT');
+    await until('o PRESENT abre a partir da ' + (p === main ? 'principal' : 'segunda tela'), () => popups().length === 1 && popups()[0].webContents.getURL().includes('/present/?orcamento=1'));
+    assert.equal(await click(p, present), true); await wait(500); assert.equal(popups().length, 1, 'usa a mesma janela na segunda vez');
+    popups()[0].destroy(); await wait(200);
+  }
+  await click(main, `(() => { const w = window.open('', '_blank'); w.document.open(); w.document.write('<title>Relatório</title><p>total</p>'); w.document.close(); })()`);
+  await until('relatório escrito na janela em branco', async () => popups().length === 1 && await popups()[0].webContents.executeJavaScript('document.body.textContent') === 'total');
+  popups()[0].destroy(); await wait(200);
+  await click(main, `(() => { const w = window.open('', '_blank'); w.location.replace('https://example.com/fora'); })()`);
+  await until('link de fora vai para o navegador e a janela vazia fecha', () => outside.includes('https://example.com/fora') && popups().length === 0);
 
   shown = shown.concat(fake(902, real[0]));
   screen.emit('display-added', {}, shown[2]); await wait(1800);
